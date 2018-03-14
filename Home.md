@@ -56,7 +56,7 @@ IntelliLang is a built-in module used to "inject" other languages into string. F
 
 To get correct code completion of the game's API and UI functions, we need to setup the API and the UI source code export as libraries for our projects.
 
-Open your project in IntelliJ.
+Open the folder for your add-on in IntelliJ using the Open option from the launch screen. (Do not create a new project, unless you actually want to start a new add-on from scratch)
 
 ![](open-project.gif)
 
@@ -66,11 +66,13 @@ Then navigate to the "Project Structure…" menu.
 
 In the Project Structure window go to the SDKs tab and select the Lua SDK that came with EmmyLua. We will want to add the game's UI source code and the game's API as libraries of this SDK, by clicking on the little + button at the bottom of the frame and picking where those files are located on your machine.
 
-![](sdk-libraries.png)
-
 **To get the game's UI source code** you can either [export the files from your installation manually](http://wowwiki.wikia.com/wiki/Extracting_interface_files) or clone an existing repository of the files maintained by someone else (like [me](https://github.com/Ellypse/wow-ui-source) or [Gethe](https://github.com/Gethe/wow-ui-source)). This will give use **code completion for the functions defines in the UI code**, and the `UI.xsd` file exported will also provide **completion and hints when writing XML files**.
 
 **To get the game's API** you can use my [IntelliJ-IDEA-Lua-IDE-WoW-API](https://github.com/Ellypse/IntelliJ-IDEA-Lua-IDE-WoW-API). The files of this project globally **declares the functions of the game, with some documentation**. All was exported from the [Wowprogramming](http://wowprogramming.com/) website, and some informations may be out of date, but I try to maintain the project and improve it. The projects also **defines the widgets are global objects**, with their method, so that typing a variable as a specific widget will **give method completion for that widget type**.
+
+> _Note: If you need help starting up with Git you can check [this guide on how to use GitHub with SourceTree](https://github.com/GSoft-SharePoint/Dynamite/wiki/Git-step-by-step:-Part-1), one of the main Git client for Windows_
+
+![](sdk-libraries.png)
 
 You then have to indicate that this project uses the Lua SDK in the Project tab of the Project Structure window.
 
