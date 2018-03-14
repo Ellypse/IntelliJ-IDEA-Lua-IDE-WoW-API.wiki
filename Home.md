@@ -112,7 +112,7 @@ EmmyLua will look for the usage of global and local tables accross your entire p
 
 ![](table-complete.png)
 
-However, it will fail to pick up tables in multiple levels deep if the field is first declared in the table and and the imported locally. New fields added to this local reference will not picked up. It is better to declare locally the table first and then add it as a field of the shared table.
+However, it will fail to pick up tables in multiple levels deep if the field is first declared in the table and then imported locally. New fields added to this local reference will not picked up. It is better to declare locally the table first and then add it as a field of the shared table.
 
 ![](table-methods.png)
 
