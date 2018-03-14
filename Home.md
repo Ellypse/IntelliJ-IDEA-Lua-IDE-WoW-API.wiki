@@ -47,7 +47,7 @@ The Git Integration built-in module will show lines modified since the last comm
 
 #### IntelliLang
 
-IntelliLang is a built-in module use to "inject" other languages into string. For example, in our XML files we will have script handlers that will contain Lua code. IntelliLang will allow us to hit `Alt + Enter` when inside the text to inject (tell IntelliJ to use) the Lua language. All the features for that specific language will be available inside the fragment of text (syntax color, code completion, etc.). It is also great when you have strings that are actually HTML or Markdown (_note: you need to have the plugins for HTML or Markdown for them to be used in this case_).
+IntelliLang is a built-in module used to "inject" other languages into string. For example, in our XML files we will have script handlers that will contain Lua code. IntelliLang will allow us to hit `Alt + Enter` when inside the text to inject (tell IntelliJ to use) the Lua language. All the features for that specific language will be available inside the fragment of text (syntax color, code completion, etc.). It is also great when you have strings that are actually HTML or Markdown (_note: you need to have the plugins for HTML or Markdown for them to be used in this case_).
 
 ![](intellilang-lua.png)
 ![](intellilang-md.png)
@@ -56,4 +56,92 @@ IntelliLang is a built-in module use to "inject" other languages into string. Fo
 
 To get correct code completion of the game's API and UI functions, we need to setup the API and the UI source code export as libraries for our projects.
 
-WIP…
+Open your project in IntelliJ.
+
+![](open-project.gif)
+
+Then navigate to the "Project Structure…" menu.
+
+![](project-structure.png)
+
+In the Project Structure window go to the SDKs tab and select the Lua SDK that came with EmmyLua. We will want to add the game's UI source code and the game's API as libraries of this SDK, by clicking on the little + button at the bottom of the frame and picking where those files are located on your machine.
+
+![](sdk-libraries.png)
+
+**To get the game's UI source code** you can either [export the files from your installation manually](http://wowwiki.wikia.com/wiki/Extracting_interface_files) or clone an existing repository of the files maintained by someone else (like [me](https://github.com/Ellypse/wow-ui-source) or [Gethe](https://github.com/Gethe/wow-ui-source)). This will give use **code completion for the functions defines in the UI code**, and the `UI.xsd` file exported will also provide **completion and hints when writing XML files**.
+
+**To get the game's API** you can use my [IntelliJ-IDEA-Lua-IDE-WoW-API](https://github.com/Ellypse/IntelliJ-IDEA-Lua-IDE-WoW-API). The files of this project globally **declares the functions of the game, with some documentation**. All was exported from the [Wowprogramming](http://wowprogramming.com/) website, and some informations may be out of date, but I try to maintain the project and improve it. The projects also **defines the widgets are global objects**, with their method, so that typing a variable as a specific widget will **give method completion for that widget type**.
+
+You then have to indicate that this project uses the Lua SDK in the Project tab of the Project Structure window.
+
+![](project-sdk.png)
+
+Validate the changes by clicking the OK button. The libraries should be visible in the Project side pannel.
+
+![](libraries-project-panel.png)
+
+### Usage and specificities
+
+#### Variables types
+
+EmmyLua will try to guess the types of the variable. When using `CreateFrame()` for example, it will assume the variable that store the return value of the function call will be a `Frame` and offer method completion for the `Frame` widget. But if we created a `Button` using `CreateFrame()` we can indicate to EmmyLua the type of the variable using the `---@type Type` annotation.
+
+![](typing-doc.png)
+
+Note that the IntelliJ-IDEA-Lua-IDE-WoW-API uses the inheritance feature annotation provided by EmmyLua to offer method completion for all the types inherited by a widget type (like `Frame`, `Region`, `ParentedObject` etc. for a `Button` for example).
+
+You can declare your own types using the `---@class MyClass` to get your own code completion when dealing with mixins or classes. You can inherit **one** class (sad limitation of EmmyLua) by adding ` : InheritedClassName` after your new class.
+
+![](class-inheritance.png)
+
+Use `Command + Click` or `Ctrl + Click` on a variable to jump to its declaration, and `Command + Click` or `Ctrl + Click` on its declaration to find its usage everywhere in the code.
+
+#### Function documentation
+
+EmmyLua uses some kind of LuaDoc tags (with some oddities) to comment functions parameters and return values. You can use `---@param optional parameterName parameterType @ Parameter documentation` to document function parameters, and `---@return returnType1, returnType2, returnType3 variableName1, variableName2, variableName3 @ Return documentation` to document return value (the variable names are used for code completion).
+
+![](func-doc.png)
+
+If you allow multiple usage of your function, like completely different arguments, you can overload the function to get code completion for every possible usage of the function using the `---@overload fun(arg1:arg1Type, arg2:arg2Type):returnType` tag.
+
+![](func-overload.png)
+
+#### Table fields completion
+
+EmmyLua will look for the usage of global and local tables accross your entire project to offer code completion for its fields.
+
+![](table-complete.png)
+
+However, it will fail to pick up tables in multiple levels deep if the field is first declared in the table and and the imported locally. New fields added to this local reference will not picked up. It is better to declare locally the table first and then add it as a field of the shared table.
+
+![](table-methods.png)
+
+#### XML completion
+
+The XSD is read to provide completion for new XML elements and for some of the element's attribute values.
+
+![](xml-element.png)
+
+![](xml-attribute.png)
+
+Because the XSD is complex and not always up to date, be aware that you might get errors indicating that some elements cannot be place under some elements. Some of these errors can be ignored (especially if it actually works anyway).
+
+![](invalid-error.png)
+
+To inject the Lua language in the Script handlers inside the XML files, have the text cursor in the text and use the `Alt + Enter` shortcut to show the Intentions popup and choose the "Insert language or reference" option and pick Lua.
+
+![](inject-language.gif)
+
+#### Navigate IntelliJ IDEA
+
+Here are some quick tips to quickly navigate IntelliJ IDEA:
+
+- The one you should absolutely remember: `Command + Shift + A` (or `Ctrl + Shift + A`) to search for an action/menu in the programm it self. Don't remember the keyboard shortcut to replace all occurences of a text in the entire project and don't know where to look in the menus? Hit `Command + Shift + A` and use fuzzy search to find it, like typing `rep in p`.
+![](search-action.png)
+- Quickly look for a file/class: hit the `Shift` key twice quickly to open the Search Everywhere window. The first file in the search results will be the files recently opened.
+![](search-everywhere.png)
+- Act upon something: if you see something that is underliend in red or yellow, or highlighted, or in grey text, you can use the `Alt + Enter` shortcut to open the Intentions popup that will show actions you might want to take upon the text (remove unused variable, rename a duplicate variable).
+![](unused-intention.png)
+- When you have an error you don't want to see ever again (for example, by default IntelliJ will try to guess typoes in words and underline the), you can use the Intentions popup using `Alt + Enter`, but instead of picking an option, use the right arrow key to open the option's sub-menu and choose Disable inspection.
+![](disable-inspection.png)
+- Refactor a variable name: instead of changing a variable name and looking for every places it was use, you can refactor variable names using the `Shift + F6` key. IntelliJ will look for all usage of the variable name (even in comments if you check the box for it) and change the name everywhere.
